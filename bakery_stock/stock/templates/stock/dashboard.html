@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestion stock boulangerie</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 2rem; background: #faf6f0; }
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+    .card { background: white; padding: 1rem; border-radius: 8px; box-shadow: 0 2px 8px #ddd; }
+    table { width: 100%; border-collapse: collapse; background: white; margin-top: 1rem; }
+    th, td { border-bottom: 1px solid #ddd; padding: 0.5rem; text-align: left; }
+    .forms { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
+  </style>
+</head>
+<body>
+  <h1>Tableau de bord - Boulangerie Pâtisserie</h1>
+  <div id="metrics" class="grid">
+    <div class="card"><h3>CA du jour</h3><p id="revenue">0 €</p></div>
+    <div class="card"><h3>Tickets du jour</h3><p id="tickets">0</p></div>
+    <div class="card"><h3>Produits actifs</h3><p id="products">0</p></div>
+    <div class="card"><h3>Conversations campagne</h3><p id="conversions">0</p></div>
+  </div>
+
+  <div class="forms">
+    <div class="card">
+      <h2>Ajouter un produit</h2>
+      <form method="post" action="{% url 'stock:create_product' %}">
+        {% csrf_token %}
+        {{ product_form.as_p }}
+        <button type="submit">Enregistrer</button>
+      </form>
+    </div>
+    <div class="card">
+      <h2>Lancer une campagne marketing</h2>
+      <form method="post" action="{% url 'stock:create_campaign' %}">
+        {% csrf_token %}
+        {{ campaign_form.as_p }}
+        <button type="submit">Enregistrer</button>
+      </form>
+    </div>
+  </div>
+
+  <h2>Produits</h2>
+  <table>
+    <tr><th>Nom</th><th>SKU</th><th>Prix</th><th>Stock</th></tr>
+    {% for p in products %}
+    <tr><td>{{ p.name }}</td><td>{{ p.sku }}</td><td>{{ p.sale_price }}</td><td>{{ p.current_stock }}</td></tr>
+    {% empty %}<tr><td colspan="4">Aucun produit</td></tr>{% endfor %}
+  </table>
+
+  <h2>Campagnes marketing</h2>
+  <table>
+    <tr><th>Nom</th><th>Canal</th><th>Budget</th><th>Conversions</th><th>Revenu</th><th>ROI</th></tr>
+    {% for c in campaigns %}
+    <tr><td>{{ c.name }}</td><td>{{ c.get_channel_display }}</td><td>{{ c.budget }}</td><td>{{ c.conversions }}</td><td>{{ c.revenue_generated }}</td><td>{{ c.roi|floatformat:1 }}%</td></tr>
+    {% empty %}<tr><td colspan="6">Aucune campagne</td></tr>{% endfor %}
+  </table>
+
+  <script src="/static/stock/js/dashboard.js"></script>
+</body>
+</html>
